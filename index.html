@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Normativo BCRA</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F5F3EE;
+    --surface: #FAFAF7;
+    --surface2: #EEECE6;
+    --border: #DDDAD1;
+    --text: #1A1917;
+    --text-muted: #6B6860;
+    --text-light: #9B9890;
+    --ok: #2D6A4F;
+    --ok-bg: #D8F3DC;
+    --ok-border: #95D5A8;
+    --warn: #7D4E00;
+    --warn-bg: #FFF0C8;
+    --warn-border: #F4C842;
+    --danger: #7C1D1D;
+    --danger-bg: #FFE4E4;
+    --danger-border: #F4A0A0;
+    --accent: #1A3A5C;
+    --accent-light: #E8EFF7;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 28px 40px 24px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  header .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  header .label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #8AADCC;
+  }
+
+  header h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 300;
+    font-size: 26px;
+    color: #fff;
+    line-height: 1.2;
+  }
+
+  header .meta {
+    text-align: right;
+    font-size: 12px;
+    color: #8AADCC;
+    font-family: 'DM Mono', monospace;
+  }
+
+  header .meta strong {
+    color: #fff;
+    display: block;
+    font-size: 14px;
+  }
+
+  main {
+    padding: 32px 40px 48px;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  .section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 20px 16px;
+    position: relative;
+    overflow: hidden;
+    transition: box-shadow .2s;
+  }
+
+  .kpi-card:hover {
+    box-shadow: 0 4px 16px rgba(0,0,0,0.07);
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+  }
+
+  .kpi-card.ok::before { background: var(--ok); }
+  .kpi-card.warn::before { background: var(--warn-border); }
+  .kpi-card.danger::before { background: var(--danger-border); }
+  .kpi-card.neutral::before { background: var(--accent); }
+
+  .kpi-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+    margin-bottom: 10px;
+  }
+
+  .kpi-value {
+    font-family: 'Fraunces', serif;
+    font-size: 36px;
+    font-weight: 300;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .kpi-sub {
+    font-size: 11px;
+    color: var(--text-light);
+    margin-top: 6px;
+  }
+
+  .gauge-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .gauge-bar {
+    flex: 1;
+    height: 5px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .gauge-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width .6s ease;
+  }
+
+  .gauge-fill.ok { background: var(--ok); }
+  .gauge-fill.warn { background: var(--warn-border); }
+  .gauge-fill.danger { background: var(--danger-border); }
+
+  .filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+
+  .filter-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    padding: 6px 14px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all .15s;
+  }
+
+  .filter-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .filter-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .filter-btn.ok.active {
+    background: var(--ok);
+    border-color: var(--ok);
+  }
+
+  .filter-btn.warn.active {
+    background: var(--warn);
+    border-color: var(--warn);
+  }
+
+  .filter-btn.danger.active {
+    background: #9B2222;
+    border-color: #9B2222;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead th {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-light);
+    padding: 14px 16px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background .12s;
+  }
+
+  tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  tbody tr:hover {
+    background: var(--surface2);
+  }
+
+  tbody tr.hidden {
+    display: none;
+  }
+
+  td {
+    padding: 16px;
+    vertical-align: top;
+  }
+
+  td.norma {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  td.exigencia {
+    font-size: 13px;
+    color: var(--text);
+    max-width: 240px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+
+  .badge.ok {
+    background: var(--ok-bg);
+    color: var(--ok);
+    border: 1px solid var(--ok-border);
+  }
+
+  .badge.warn {
+    background: var(--warn-bg);
+    color: var(--warn);
+    border: 1px solid var(--warn-border);
+  }
+
+  .badge.danger {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid var(--danger-border);
+  }
+
+  .badge svg {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+  }
+
+  .pct-cell {
+    min-width: 110px;
+  }
+
+  .pct-num {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 300;
+  }
+
+  .pct-num.ok { color: var(--ok); }
+  .pct-num.warn { color: var(--warn); }
+  .pct-num.danger { color: #9B2222; }
+
+  td.medidas {
+    min-width: 260px;
+  }
+
+  .etapa-block {
+    margin-bottom: 12px;
+  }
+
+  .etapa-block:last-child {
+    margin-bottom: 0;
+  }
+
+  .etapa-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  .etapa-label.e1 {
+    background: var(--accent-light);
+    color: var(--accent);
+  }
+
+  .etapa-label.e2 {
+    background: var(--surface2);
+    color: var(--text-muted);
+  }
+
+  .etapa-block ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .etapa-block ul li {
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 2px 0 2px 14px;
+    position: relative;
+    line-height: 1.45;
+  }
+
+  .etapa-block ul li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--text-light);
+  }
+
+  .legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 16px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  footer {
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+    padding-top: 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text-light);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="label">Banco Mariva</span>
+    <h1>Tablero de Cumplimiento Normativo BCRA</h1>
+  </div>
+  <div class="meta">
+    <strong id="fecha-header"></strong>
+    Uso interno — Área de Prevención de Fraude
+  </div>
+</header>
+
+<main>
+
+  <p class="section-title">Resumen ejecutivo</p>
+
+  <div class="kpi-grid">
+    <div class="kpi-card neutral">
+      <div class="kpi-label">Normas relevadas</div>
+      <div class="kpi-value" id="kpi-total">—</div>
+      <div class="kpi-sub">en cartera de seguimiento</div>
+    </div>
+
+    <div class="kpi-card ok">
+      <div class="kpi-label">Mayormente cumplido</div>
+      <div class="kpi-value" id="kpi-ok">—</div>
+      <div class="kpi-sub">≥ 80 %</div>
+    </div>
+
+    <div class="kpi-card warn">
+      <div class="kpi-label">Parcialmente cumplido</div>
+      <div class="kpi-value" id="kpi-warn">—</div>
+      <div class="kpi-sub">50 % – 79 %</div>
+    </div>
+
+    <div class="kpi-card danger">
+      <div class="kpi-label">Débilmente cumplido</div>
+      <div class="kpi-value" id="kpi-danger">—</div>
+      <div class="kpi-sub">&lt; 50 %</div>
+    </div>
+
+    <div class="kpi-card neutral">
+      <div class="kpi-label">Nivel de cumplimiento global</div>
+      <div class="kpi-value" id="kpi-global">—</div>
+
+      <div class="gauge-wrap">
+        <div class="gauge-bar">
+          <div class="gauge-fill" id="gauge-fill" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="section-title">Detalle por norma</p>
+
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all">Todas</button>
+    <button class="filter-btn ok" data-filter="ok">Mayormente</button>
+    <button class="filter-btn warn" data-filter="warn">Parcilamente</button>
+    <button class="filter-btn danger" data-filter="danger">Débilmente</button>
+  </div>
+
+  <div class="table-wrap">
+    <table id="normas-table">
+      <thead>
+        <tr>
+          <th>Referencia</th>
+          <th>Exigencias clave</th>
+                    <th>Estado</th>
+          <th style="text-align:center">Cumplimiento</th>
+          <th>Medidas correctivas</th>
+        </tr>
+      </thead>
+
+      <tbody id="table-body"></tbody>
+    </table>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--ok)"></div>
+      Mayormente cumplido ≥ 80%
+    </div>
+
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--warn-border)"></div>
+      Parcialmente cumplido 50–79%
+    </div>
+
+    <div class="legend-item">
+      <div class="legend-dot" style="background:var(--danger-border)"></div>
+      Débilmente cumplido &lt; 50%
+    </div>
+  </div>
+
+  <footer>
+    <span>Documento de uso interno — no distribuir</span>
+    <span id="fecha-footer"></span>
+  </footer>
+
+</main>
+
+<script>
+
+const normas = [
+  {
+    ref: 'Com. "A"7724',
+    exigencia: "Las entidades financieras deben implementar mecanismos de monitoreo transaccional en sus canales electrónicos, basados en el perfil y comportamiento habitual de los clientes, mediante alertas y patrones dinámicos que permitan detectar operaciones inusuales y actuar oportunamente frente a posibles eventos de fraude. Asimismo, exige contar, al menos, con un modelo de acción preventivo, reactivo o asumido para la gestión de riesgos en la operatoria digital.",
+    pct: 60,
+    medidas: {
+      e1: [
+        "Definir una serie de alertas adicionales a las existentes, que permitan enriquecer el actual monitoreo transaccional ex post en base a los logs de clientes en la plataforma.",
+        "Establecer y documentar una metodología que permita definir y justificar los parámetros establecidos en las distintas reglas de monitoreo." ,
+        "Generar informes con cierto nivel de periodicidad que permitan documentar la evolución del monitoreo transaccional y las conclusiones obtenidas"
+      ],
+      e2: [
+        "Implementar al canal un motor antifraude, permitiendo automatizar partes del flujo de trabajo vinculado al tratamiento de alertas, mejorar la trazabilidad de este y actuar en tiempo real."
+      ]
+    }
+  },
+
+  {
+    ref: 'Com. "A"7463',
+    exigencia: "Los esquemas de transferencias inmediatas deben contar con mecanismos formales de prevención y gestión de fraude, apoyados en herramientas de detección de patrones sospechosos y procedimientos coordinados para la atención y resolución oportuna de reclamos vinculados a operaciones fraudulentas o no autorizadas.",
+    pct: 65,
+    medidas: {
+      e1: [
+        "Actualizar y/o redefinir la política y manuales de procedimientos vigentes.",
+        "Readecuar y optimizar procesos para mejorar tiempos de respuesta y eficientizar el uso de rectursos disponibles."
+      ],
+      e2: [
+        "Implementar inicialmente en los CE administrados por la entidad un motor antifraude."
+      ]
+    }
+  },
+
+  {
+    ref: 'Com. "A"7783',
+    exigencia: "Las entidades deben implementar un proceso de mejora continua sobre sus mecanismos de monitoreo transaccional y gestión de fraude, adaptándolos a nuevas modalidades fraudulentas. Asimismo, dispone que los controles de monitoreo deben basarse en análisis de riesgo, comportamiento transaccional y alertas dinámicas vinculadas al uso habitual de los servicios digitales.",
+    pct: 40,
+    medidas: {
+      e1: [
+        "Actualizar el sistema de alertas ex-post vigentes, implementando buenas prácticas y parámetros optimizados en base a la cartera de clientes del Banco.",
+        "Elaborar, documentar e implementar un subproceso de “mejora continua” dentro del procedimiento de gestión de fraudes. "
+      ],
+      e2: [
+        "Elaborar, documentar e implementar un subproceso de “mejora continua” dentro del procedimiento de gestión de fraudes.",
+        "Configurar la herramienta con el fin de abarcar la totalidad de los criterios de control y monitoreo citados por la norma."
+      ]
+    }
+  },
+
+  {
+    ref: 'Com. "A"8298',
+    exigencia: "Las entidades deben aplicar controles y evaluaciones de riesgo en el alta y monitoreo de clientes, teniendo en cuenta la cantidad de cuentas a la vista. Pudiendo la entidad, rechazar solicitudes de alta o continuidad, cuando el resultado de un análisis objetivo y concreto así lo justifique.",
+    pct: 80,
+    medidas: {
+      e1: [
+        "Elaborar manuales que documenten formalmente y con alto grado de detalle, los procesos vinculados a esta norma.",
+        "Desarrollar un criterio estandarizado y formalmente establecido, que permita justificar sólidamente la aceptación o permanencia de un cliente."
+      ],
+      e2: [
+      ]
+    }
+  },
+
+  {
+    ref: 'Com. "B"13117',
+    exigencia: "Las entidades financieras, PSPCP y administradores de esquemas de transferencias inmediatas, deben consultar y utilizar la información de la CPF como parte de sus mecanismos de prevención de fraude, pudiendo aplicarla, por ejemplo, en transferencias inmediatas y en procesos de alta y validación de nuevos clientes.",
+    pct: 30,
+    medidas: {
+      e1: [
+        "Generar una nueva tipología de alerta (ex post) que permita identificar transferencias salientes con destino a sujetos denunciados ante la CPF."
+      ],
+      e2: [
+        "Implementar un motor antifraude (que cuente con acceso a información de la CPF) que actue en tiempo real.",
+        "Desarrollar una solución en conjunto con la Gerencia de Transformación y Tecnología, que permita consultar información de CUIT/CUILS reportados en la CPF al momento del onboarding."
+      ]
+    }
+  },
+
+
+];
+
+function getStatus(pct) {
+  if (pct >= 80) return 'ok';
+  if (pct >= 50) return 'warn';
+  return 'danger';
+}
+
+function statusLabel(st) {
+  if (st === 'ok') return 'Mayormente';
+  if (st === 'warn') return 'Parcialmente';
+  return 'Débilmente';
+}
+
+const ICON_OK = `
+<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+  <circle cx="8" cy="8" r="6.5"/>
+  <path d="M5 8l2 2 4-4"/>
+</svg>`;
+
+const ICON_WARN = `
+<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+  <path d="M8 2l6.5 11H1.5z"/>
+  <path d="M8 7v3M8 11.5v.5"/>
+</svg>`;
+
+const ICON_DANGER = `
+<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+  <circle cx="8" cy="8" r="6.5"/>
+  <path d="M8 5v3M8 10.5v.5"/>
+</svg>`;
+
+function icon(st) {
+  if (st === 'ok') return ICON_OK;
+  if (st === 'warn') return ICON_WARN;
+  return ICON_DANGER;
+}
+
+function buildBullets(arr) {
+  return arr.map(b => `<li>${b}</li>`).join('');
+}
+
+function renderTable(filter = 'all') {
+
+  const tbody = document.getElementById('table-body');
+  tbody.innerHTML = '';
+
+  normas.forEach(n => {
+
+    const st = getStatus(n.pct);
+
+    if (filter !== 'all' && filter !== st) return;
+
+    const tr = document.createElement('tr');
+
+    tr.dataset.status = st;
+
+    tr.innerHTML = `
+      <td class="norma">${n.ref}</td>
+
+      <td class="exigencia">${n.exigencia}</td>
+
+      <td>
+        <span class="badge ${st}">
+          ${icon(st)}
+          ${statusLabel(st)}
+        </span>
+      </td>
+
+      <td class="pct-cell" style="text-align:center">
+        <div class="pct-num ${st}">${n.pct}%</div>
+
+        <div class="gauge-wrap" style="margin-top:6px">
+          <div class="gauge-bar">
+            <div class="gauge-fill ${st}" style="width:${n.pct}%"></div>
+          </div>
+        </div>
+      </td>
+
+      <td class="medidas">
+        <div class="etapa-block">
+          <span class="etapa-label e1">1ª etapa</span>
+          <ul>${buildBullets(n.medidas.e1)}</ul>
+        </div>
+
+        <div class="etapa-block">
+          <span class="etapa-label e2">2ª etapa</span>
+          <ul>${buildBullets(n.medidas.e2)}</ul>
+        </div>
+      </td>
+    `;
+
+    tbody.appendChild(tr);
+
+  });
+
+}
+
+function renderKPIs() {
+
+  const total = normas.length;
+
+  const okN = normas.filter(n => getStatus(n.pct) === 'ok').length;
+
+  const warnN = normas.filter(n => getStatus(n.pct) === 'warn').length;
+
+  const dangerN = normas.filter(n => getStatus(n.pct) === 'danger').length;
+
+  const avg = Math.round(
+    normas.reduce((s, n) => s + n.pct, 0) / total
+  );
+
+  const gst = getStatus(avg);
+
+  document.getElementById('kpi-total').textContent = total;
+  document.getElementById('kpi-ok').textContent = okN;
+  document.getElementById('kpi-warn').textContent = warnN;
+  document.getElementById('kpi-danger').textContent = dangerN;
+  document.getElementById('kpi-global').textContent = avg + '%';
+
+  const fill = document.getElementById('gauge-fill');
+
+  fill.style.width = avg + '%';
+  fill.className = `gauge-fill ${gst}`;
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+
+  btn.addEventListener('click', () => {
+
+    document.querySelectorAll('.filter-btn')
+      .forEach(b => b.classList.remove('active'));
+
+    btn.classList.add('active');
+
+    renderTable(btn.dataset.filter);
+
+  });
+
+});
+
+function setDate() {
+
+  const d = new Date();
+
+  const str = d.toLocaleDateString('es-AR', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric'
+  });
+
+  document.getElementById('fecha-header').textContent = str;
+
+  document.getElementById('fecha-footer').textContent =
+    'Generado: ' + str;
+}
+
+renderKPIs();
+renderTable();
+setDate();
+
+</script>
+
+</body>
+</html>
